@@ -1,0 +1,31 @@
+id,edad,genero,area,anio_carrera,trabaja,estres_pss4,p1_estresor,p2_afrontamiento,codigos_humanos_p1
+1,27,Mujer,Ciencias Sociales,5,No,9,"La tesis. Mi profe guía no me responde los correos hace un mes y siento que no avanzo nada.","Salgo a trotar al cerro, eso me despeja harto.",ACAD
+2,23,Hombre,Ingeniería,3,Sí,13,"La plata. Tuve que tomar un segundo trabajo pa' pagar el arriendo y ya no me da el cuerpo.","Duermo. Literalmente me acuesto y me desconecto de todo.",ECON;TIEMPO
+3,21,Mujer,Salud,2,No,11,"Mi mamá se enfermó en marzo y me toca cuidarla en las tardes, entonces estudio de noche.","Hablo con mi pololo, él me escucha y me calma.",FAM;TIEMPO
+4,20,Mujer,Salud,2,No,10,"Las pruebas de anatomía, son demasiado pesadas y si repruebo pierdo la gratuidad.","Hago listas de pendientes y voy tachando, me ordena la cabeza.",ACAD;ECON
+5,22,Hombre,Educación,4,No,8,"Terminé con mi polola después de 4 años y me cuesta concentrarme en cualquier cosa.","Juego a la pelota con los cabros del barrio los fines de semana.",REL
+6,19,No binario,Artes y Humanidades,1,No,12,"Llegué de Punta Arenas a estudiar a Santiago y no conozco a nadie, los fines de semana son eternos.","Llamo a mi familia por videollamada casi todos los días.",SOLE
+7,24,Hombre,Ingeniería,5,Sí,3,"Nada en particular, ha sido un semestre tranquilo.","No sé, no me ha pasado mucho.",
+8,21,Mujer,Ciencias Sociales,3,No,14,"Me diagnosticaron trastorno de ansiedad y he tenido crisis de pánico en plena clase.","Voy a la psicóloga del centro de salud estudiantil una vez a la semana.",SALUD
+9,29,Hombre,Educación,2,Sí,12,"Trabajo de garzón y estudio vespertino, más encima me demoro dos horas en micro. No me alcanza el día.","Escucho música fuerte en la micro y trato de no pensar.",TIEMPO
+10,25,Hombre,Ingeniería,4,Sí,13,"El CAE. Cada vez que pienso en la deuda me dan ganas de dejar la carrera.","Me tomo unas chelas con mis amigos el viernes y se me pasa.",ECON
+11,20,Mujer,Ciencias Sociales,2,No,9,"Las presentaciones orales, me pongo muy nerviosa y siento que todos me juzgan.","Respiro profundo, hago ejercicios de respiración que vi en YouTube.",ACAD
+12,19,Mujer,Artes y Humanidades,1,No,11,"Pelea con mis papás porque quieren que me cambie a Derecho y yo quiero seguir en Teatro.","Escribo en un diario lo que siento.",FAM
+13,26,Hombre,Salud,5,Sí,15,"Uf, todo. Los ramos, la pega, mi pareja... estoy chato.","Lloro un rato y después sigo no más.",ACAD;REL;TIEMPO
+14,22,Mujer,Ingeniería,3,No,12,"No duermo bien hace meses, me despierto a las 4 am pensando en todo lo que tengo que hacer.","Veo series hasta tarde, aunque sé que no me hace bien.",SALUD
+15,21,Hombre,Ingeniería,3,No,7,"Mi grupo de trabajo, nadie hace nada y al final todo lo hago yo.","Me enojo, me desahogo con mi hermana y después me pongo a trabajar.",ACAD
+16,31,Mujer,Educación,3,Sí,14,"Ser mamá y estudiante a la vez. Mi hijo se enferma y tengo que faltar, y los profes no entienden.","Rezo. Tengo mucha fe y eso me sostiene.",FAM;TIEMPO
+17,23,Hombre,Ciencias Sociales,4,Sí,14,"Me echaron de la pensión y estuve dos semanas durmiendo en el sillón de un amigo.","Busco ayuda en la asistente social de la universidad.",ECON
+18,18,Mujer,Salud,1,No,10,"Extraño a mis amigos del colegio, acá en la U siento que no encajo.","Me meto a TikTok horas, es como apagar el cerebro.",SOLE
+19,24,Mujer,Educación,5,No,11,"La práctica profesional. El colegio donde estoy es muy exigente y no me pagan nada.","Hago yoga en la mañana antes de salir.",ACAD;ECON
+20,22,Hombre,Artes y Humanidades,3,Sí,12,"Mi papá perdió la pega y ahora yo tengo que aportar en la casa.","Trato de mantenerme ocupado para no pensar.",FAM;ECON
+21,28,Mujer,Ciencias Sociales,4,No,13,"Tuve covid largo y quedé con mucho cansancio, me cuesta seguir el ritmo.","Fui al psiquiatra y estoy con tratamiento, eso me ha ayudado.",SALUD
+22,19,Hombre,Ingeniería,1,No,9,"Las notas. Si no me saco sobre 5,5 no me puedo cambiar de carrera.","Estudio más, me encierro en la biblioteca hasta que me sale.",ACAD
+23,20,Hombre,Ingeniería,2,No,5,"jaja la vida","carrete",
+24,30,Mujer,Salud,2,Sí,13,"Vengo de Venezuela y entre los papeles, encontrar trabajo y adaptarme al país, ha sido mucho.","Converso con otros compatriotas que viven lo mismo, nos apoyamos.",ECON;SOLE
+25,21,Mujer,Artes y Humanidades,3,No,12,"Mis papás se están separando, las peleas en la casa son diarias y yo quedo al medio.","Salgo a andar en bici sin rumbo.",FAM
+26,22,Hombre,Ciencias Sociales,3,No,11,"Me fue mal en dos ramos y me da vergüenza contarle a mi familia, siento que los estoy decepcionando.","No hago nada, me lo guardo.",ACAD;FAM
+27,24,Hombre,Educación,4,Sí,12,"Tengo tres trabajos part-time, la U y además entreno básquetbol. No paro nunca.","Entreno, el básquetbol es mi cable a tierra.",TIEMPO
+28,20,Mujer,Salud,2,No,9,"Mi mejor amiga dejó de hablarme y no sé por qué, me tiene mal.","Como dulces, harto chocolate jaja.",REL
+29,23,Mujer,Ciencias Sociales,4,Sí,13,"El precio de todo: la micro, el almuerzo, los apuntes. No me alcanza.","Me organizo con la agenda y priorizo lo urgente.",ECON
+30,26,Hombre,Artes y Humanidades,5,No,15,"Estoy con depresión y me cuesta levantarme. Más encima vivo solo y nadie se da cuenta.","Mi terapeuta me ayuda, y también hablo con mi mejor amigo.",SALUD;SOLE

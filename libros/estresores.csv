@@ -1,0 +1,8 @@
+codigo,nombre,descripcion,ejemplos
+ACAD,Exigencia académica,"Carga de ramos, pruebas, notas, tesis, práctica, trabajos en grupo, profesores, miedo a reprobar o a no rendir.","""las pruebas me tienen colapsada""; ""no avanzo en la tesis"""
+ECON,Situación económica,"Falta de dinero, deudas (CAE, créditos), arriendo, costo de vida, perder beneficios o becas, tener que aportar dinero en la casa.","""no me alcanza la plata""; ""la deuda del CAE"""
+FAM,Familia,"Conflictos familiares, enfermedad o cuidado de un familiar, hijos, separación de los padres, presiones o expectativas de la familia.","""peleas con mis papás""; ""cuidar a mi abuela"""
+REL,Pareja y amistades,"Quiebres, peleas o distanciamiento con pareja, amigos o amigas.","""terminé con mi pololo""; ""mi amiga dejó de hablarme"""
+SALUD,Salud propia,"Problemas de salud física o mental de la propia persona: ansiedad, depresión, insomnio, enfermedades, cansancio crónico.","""tengo crisis de pánico""; ""no duermo bien"""
+TIEMPO,Falta de tiempo y compatibilizar roles,"No alcanzar a hacer todo; compatibilizar estudios con trabajo, crianza u otras responsabilidades; traslados largos.","""trabajo y estudio y no me alcanza el día"""
+SOLE,Soledad y adaptación,"Sentirse solo o sola, no tener redes, haber llegado de otra ciudad, región o país, no encajar.","""no conozco a nadie acá""; ""siento que no encajo"""
