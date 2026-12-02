@@ -2,8 +2,7 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-resultados/*
-!resultados/.gitkeep
+resultados/
 *.egg-info/
 .DS_Store
 .pytest_cache/
