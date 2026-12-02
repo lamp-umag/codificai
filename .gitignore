@@ -7,3 +7,6 @@ resultados/*
 *.egg-info/
 .DS_Store
 .pytest_cache/
+
+# bitácora local: contiene datos de participantes, nunca se sube
+reg/

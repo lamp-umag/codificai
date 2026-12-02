@@ -8,7 +8,7 @@
 
 # %% 1. Cargar la librería y los datos
 import codificai as cai
-from codificai import registro
+from codificai import bitacora, registro
 
 datos = cai.leer_tabla("datos/encuesta_bienestar.csv")
 print(datos.shape)
@@ -35,42 +35,52 @@ print(cai.codificar_respuesta("Me echaron de la pega y no tengo pa' pagar el arr
                               libro, modelo, pregunta))
 
 # %% 4. Codificar toda la columna (en un computador sin GPU: ~5-10 s por respuesta)
+# Queda registrado AUTOMÁTICAMENTE en reg/<proyecto>/: un _meta.json (qué se pidió y cómo)
+# y un _resultado.csv que se escribe fila a fila. Si se corta, se retoma (paso 7).
 codificado = cai.codificar_tabla(datos, "p1_estresor", libro, modelo, pregunta,
+                                 proyecto="tutorial", nombre_datos="encuesta_bienestar.csv",
                                  progreso=lambda i, n, t: print(f"\r{i}/{n}", end=""))
 print()
 print(cai.frecuencias(codificado, libro, "p1_estresor_llm"))
+meta = codificado.attrs["archivo_meta"]
+print("Registro:", meta)
 
-# %% 5. Validar contra la codificación humana
+# %% 5. Validar contra la codificación humana (también queda registrado)
 tabla, desacuerdos, resumen = cai.comparar(codificado, "codigos_humanos_p1",
                                            "p1_estresor_llm_codigos",
-                                           [c.codigo for c in libro], col_texto="p1_estresor")
+                                           [c.codigo for c in libro], col_texto="p1_estresor",
+                                           registrar=True, proyecto="tutorial")
 print(tabla)
 print(resumen)
 print(desacuerdos[["id", "texto", "humano", "modelo"]])
 
-# %% 6. Guardar TODO de forma reproducible
-reg = registro.de_codificacion(datos, codificado, "p1_estresor", libro, modelo, pregunta,
-                               nombre_datos="encuesta_bienestar.csv")
-reg["validacion"] = resumen
-carpeta = registro.guardar_paquete(registro.carpeta_nueva(etiqueta="tutorial"), reg,
-                                   {"datos_codificados.csv": codificado}, libro)
-print("Guardado en", carpeta)
-print(registro.parrafo_metodo(reg))
+# %% 6. Párrafo para la sección de Método (sale del registro)
+print(registro.parrafo_metodo({**codificado.attrs["registro"], "validacion": resumen}))
+# Si además quieres un paquete para compartir (datos + libro + registro + LEEME):
+# registro.guardar_paquete("mi_paquete", codificado.attrs["registro"],
+#                          {"datos_codificados.csv": codificado}, libro)
 
 # %% 7. Replicar: ¿obtengo lo mismo si lo corro de nuevo?
-replica = registro.replicar_codificacion(registro.leer_registro(carpeta / "registro.json"), datos)
+replica = registro.replicar_codificacion(registro.leer_registro(meta), datos, proyecto="tutorial")
 print("Avisos:", replica["avisos"] or "ninguno")
 print("Respuestas con códigos idénticos:", replica["identicas_%"], "%")
+# Y si una codificación larga se cortó a la mitad:
+#   cai.retomar("reg/tutorial/<fecha>_codificacion_meta.json")
+# Para ver todo lo hecho:  bitacora.historial("tutorial")
+print(bitacora.historial("tutorial"))
 
 # %% 8. Codificación INDUCTIVA: que las categorías emerjan de los datos
+# Con tablas grandes el modelo lee una MUESTRA aleatoria (reproducible con la semilla);
+# por defecto, lo que cabe en su memoria de trabajo (ver cai.muestra_sugerida).
 propuesta = cai.proponer_libro(datos["p2_afrontamiento"], modelo,
                                pregunta="¿Qué haces cuando te sientes sobrepasado/a?",
-                               n_min=4, n_max=8)
+                               n_min=4, n_max=8, muestra=30, proyecto="tutorial")
 borrador = cai.libro_a_tabla(propuesta)
 print(borrador)
 # Guárdalo, edítalo en Excel (fusionar, renombrar, mejorar descripciones) y vuelve a leerlo:
-borrador.to_csv("resultados/afrontamiento_borrador.csv", index=False)
-# libro2 = cai.leer_libro("resultados/afrontamiento_borrador.csv")
+borrador.to_csv("afrontamiento_borrador.csv", index=False)
+# (el borrador original también quedó en reg/tutorial/..._propuesta_resultado.csv)
+# libro2 = cai.leer_libro("afrontamiento_borrador.csv")
 # codificado2 = cai.codificar_tabla(datos, "p2_afrontamiento", libro2, modelo)
 
 # %% 9. Analizar: ¿quienes mencionan problemas económicos reportan más estrés?

@@ -12,6 +12,9 @@
 | `gemma3:4b` | 3,4 GB | Gemma Terms of Use | 0,79 | 57% | ~13 |
 | `qwen3:4b` | 2,5 GB | Apache 2.0 | 0,84 | 73% | ~10 |
 | `qwen3.5:4b` | 3,3 GB | Apache 2.0 | **0,87** | 70% | ~20 |
+| `claude-haiku-5-5` ☁️ (vía Claude Code) | nube | comercial (Anthropic) | **0,96** | 90% | ~4 (USD 0,025 las 30) |
+
+☁️ = en la nube: **los datos salen del computador**. Se incluye como referencia de qué tan lejos están los modelos locales pequeños de uno comercial: bastante más preciso, sobre todo en lo que hay que *inferir* (TIEMPO pasó de kappa 0,24 a 1,00), pero sin las garantías de privacidad ni la reproducibilidad exacta (no admite semilla).
 
 Cómo reproducirlo: `uv run ejemplos/comparar_modelos.py qwen2.5:3b qwen3:4b …` (cada modelo deja su carpeta con registro en `resultados/`).
 
@@ -40,6 +43,10 @@ Se cambia en la barra lateral de la aplicación (se descarga con un clic) o con 
 ## Para proponer categorías (inductivo)
 
 Ahí la diferencia entre modelos se nota más: con las respuestas de `p2_afrontamiento`, `qwen3:4b` propuso categorías claras y distintas (actividad física, autocuidado emocional, apoyo social, gestión, apoyo profesional, relajación, evitación); `qwen2.5:3b` propuso categorías que se solapan. Como es **una sola consulta**, conviene usar el modelo más capaz para proponer y el rápido para codificar.
+
+## Otros proveedores en la nube
+
+Cualquier servicio compatible con OpenAI funciona con `--servidor openai --url … --modelo …` y la clave en `OPENAI_API_KEY`. Lo probamos con **NVIDIA** (`https://integrate.api.nvidia.com/v1`, plan gratuito): `nvidia/nemotron-3.5-lightning-30b-a3b` acertó las 3 respuestas de prueba (pero es lento: razona antes de responder) y `poolside/laguna-xs-2.1` 2 de 3. Ojo: el catálogo de NVIDIA cambia seguido (un modelo que funcionaba en noviembre fue dado de baja el 24 de noviembre de 2026). Si un modelo da error 404/410, elige otro.
 
 ## Otros servidores
 

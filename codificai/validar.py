@@ -44,10 +44,14 @@ def interpretar_kappa(k: float) -> str:
 
 def comparar(df: pd.DataFrame, col_humana: str, col_modelo: str,
              codigos: list[str] | None = None, sep: str = ";",
-             col_texto: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+             col_texto: str | None = None, registrar: bool = False,
+             proyecto: str | None = None, origen: str = "") -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """Compara dos columnas con listas de códigos ("ACAD;ECON").
 
     Devuelve (tabla por código, tabla de desacuerdos, resumen global).
+    Con `registrar=True` queda en reg/<proyecto>/ como solicitud "validacion"
+    (meta con el resumen + tabla por código en CSV). `origen` = de dónde salió
+    la codificación del modelo (p. ej. el nombre de su _meta.json).
     """
     h = [_a_conjunto(v, sep) for v in df[col_humana]]
     m = [_a_conjunto(v, sep) for v in df[col_modelo]]
@@ -94,4 +98,14 @@ def comparar(df: pd.DataFrame, col_humana: str, col_modelo: str,
         "kappa_promedio": round(sum(kappas) / len(kappas), 2) if kappas else None,
     }
     resumen["interpretacion"] = interpretar_kappa(resumen["kappa_promedio"]) if kappas else "—"
-    return tabla, pd.DataFrame(desacuerdos), resumen
+    desacuerdos = pd.DataFrame(desacuerdos)
+    if registrar:
+        from . import bitacora
+        s = bitacora.Solicitud("validacion", proyecto)
+        s.guardar_meta({"tipo": "validacion", "columna_humana": col_humana,
+                        "columna_modelo": col_modelo, "codigos": codigos, "origen": origen,
+                        "resumen": resumen, "n_desacuerdos": len(desacuerdos),
+                        "filas_con_desacuerdo": desacuerdos["fila"].tolist() if len(desacuerdos) else []})
+        s.guardar_resultado(tabla)
+        s.terminar()
+    return tabla, desacuerdos, resumen

@@ -1,10 +1,22 @@
-"""Conexión con el modelo de lenguaje local.
+"""Conexión con el modelo de lenguaje.
 
-Por defecto se usa Ollama (https://ollama.com), que corre en tu propio
-computador y escucha en http://localhost:11434. También funciona con
-cualquier servidor "compatible con OpenAI" (LM Studio, llama.cpp, vLLM...).
+Todo el resto de codificai habla con el modelo a través de `Cliente.chat_json`,
+que envía una conversación y recibe un JSON con la forma pedida (un "esquema").
+Así, cambiar de proveedor no cambia nada más del programa.
 
-Ningún texto sale de tu computador: todas las peticiones van a "localhost".
+Proveedores (`Cliente.tipo`):
+
+  "ollama"       LOCAL (recomendado). Ollama corre en tu computador y escucha en
+                 http://localhost:11434. Nada sale de tu computador.
+  "openai"       Cualquier servidor con el formato de OpenAI. Puede ser LOCAL
+                 (LM Studio, llama.cpp: http://localhost:1234/v1) o EN LA NUBE
+                 (OpenAI, Groq, OpenRouter...; necesita clave de API).
+  "claude-code"  EN LA NUBE. Claude (Anthropic) a través de Claude Code ya
+                 instalado y con sesión iniciada. Ver claude.py.
+  "anthropic"    EN LA NUBE. API de Anthropic con clave. Ver claude.py.
+
+⚠️ Con los proveedores en la nube el texto de las respuestas se envía a una
+empresa externa. `Cliente.es_local` lo indica y queda en el registro.
 """
 from __future__ import annotations
 
@@ -30,6 +42,14 @@ MODELOS_SUGERIDOS = {
 }
 
 
+TIPOS = {
+    "ollama": "Ollama (local, recomendado)",
+    "openai": "Compatible con OpenAI (LM Studio local, u OpenAI/otros en la nube)",
+    "claude-code": "Claude vía Claude Code (nube, usa tu sesión de Claude Code)",
+    "anthropic": "Claude vía API de Anthropic (nube, con clave)",
+}
+
+
 class ErrorLLM(RuntimeError):
     """Error al conversar con el modelo (servidor apagado, modelo faltante, etc.)."""
 
@@ -50,9 +70,11 @@ def _url_ollama() -> str:
 
 @dataclass
 class Cliente:
-    """Cliente mínimo para un modelo local.
+    """Todo lo necesario para hablar con un modelo, y nada más.
 
-    tipo: "ollama" (recomendado) u "openai" (LM Studio, llama.cpp server, etc.)
+    Los parámetros que afectan el resultado (modelo, temperatura, semilla,
+    contexto, max_tokens) quedan en el registro de cada solicitud.
+    La clave de API (si la hay) NUNCA se guarda en el registro.
     """
 
     modelo: str = MODELO_POR_DEFECTO
@@ -63,24 +85,47 @@ class Cliente:
     contexto: int = 8192
     max_tokens: int = 512  # tope de la respuesta: evita que un modelo pequeño "dé vueltas"
     tiempo_max: int = 600  # segundos por respuesta
+    clave_api: str = field(default="", repr=False)  # solo para proveedores en la nube
+    uso: list = field(default_factory=list, repr=False)  # costos/tokens informados (nube)
+
+    @property
+    def es_local(self) -> bool:
+        """¿Los datos se quedan en este computador?"""
+        if self.tipo == "ollama":
+            return True
+        if self.tipo == "openai":
+            return any(h in self.url for h in ("localhost", "127.0.0.1", "0.0.0.0"))
+        return False
 
     # ------------------------------------------------------------------ estado
     def activo(self) -> bool:
-        """¿Está corriendo el servidor del modelo?"""
+        """¿Está disponible el modelo? (servidor encendido / programa o clave presentes)"""
+        if self.tipo == "claude-code":
+            from .claude import claude_code_disponible
+            return claude_code_disponible()
+        if self.tipo == "anthropic":
+            from .claude import clave_anthropic
+            return bool(clave_anthropic(self.clave_api))
         try:
             ruta = "/api/tags" if self.tipo == "ollama" else "/models"
-            r = requests.get(self.url + ruta, timeout=3)
+            r = requests.get(self.url + ruta, timeout=3, headers=self._cabeceras())
             return r.ok
         except requests.RequestException:
             return False
 
+    def _cabeceras(self) -> dict:
+        return {"Authorization": f"Bearer {self.clave_api}"} if self.clave_api else {}
+
     def modelos_instalados(self) -> list[str]:
+        if self.tipo in ("claude-code", "anthropic"):
+            from .claude import MODELOS_CLAUDE
+            return list(MODELOS_CLAUDE)
         try:
             if self.tipo == "ollama":
                 r = requests.get(self.url + "/api/tags", timeout=5)
                 r.raise_for_status()
                 return sorted(m["name"] for m in r.json().get("models", []))
-            r = requests.get(self.url + "/models", timeout=5)
+            r = requests.get(self.url + "/models", timeout=5, headers=self._cabeceras())
             r.raise_for_status()
             return sorted(m["id"] for m in r.json().get("data", []))
         except requests.RequestException as e:
@@ -92,7 +137,7 @@ class Cliente:
         except ErrorLLM:
             return False
         if self.tipo != "ollama":
-            return True  # LM Studio y similares ya tienen el modelo cargado
+            return True  # LM Studio, la nube, etc.: el modelo ya está disponible
         nombre = self.modelo if ":" in self.modelo else self.modelo + ":latest"
         return nombre in instalados
 
@@ -131,6 +176,16 @@ class Cliente:
     def chat_json(self, mensajes: list[dict], esquema: dict, max_tokens: int | None = None) -> dict:
         """Envía la conversación y obliga al modelo a responder un JSON con `esquema`."""
         tope = max_tokens or self.max_tokens
+        if self.tipo in ("claude-code", "anthropic"):
+            from . import claude
+            if self.tipo == "claude-code":
+                datos, uso = claude.chat_json_claude_code(self.modelo, mensajes, esquema,
+                                                          self.tiempo_max)
+            else:
+                datos, uso = claude.chat_json_anthropic(self.modelo, mensajes, esquema, tope,
+                                                        self.clave_api, self.tiempo_max)
+            self.uso.append(uso)
+            return datos
         if self.tipo == "ollama":
             texto = self._chat_ollama(mensajes, esquema, tope)
         else:
@@ -170,6 +225,9 @@ class Cliente:
         return d["message"]["content"]
 
     def _chat_openai(self, mensajes, esquema, tope) -> str:
+        if not self.es_local:
+            # en la nube muchos modelos "razonan" antes de responder y gastan tokens en eso
+            tope = max(tope, 4096)
         cuerpo = {
             "model": self.modelo,
             "messages": mensajes,
@@ -191,7 +249,8 @@ class Cliente:
 
     def _post(self, ruta, cuerpo):
         try:
-            return requests.post(self.url + ruta, json=cuerpo, timeout=self.tiempo_max)
+            return requests.post(self.url + ruta, json=cuerpo, timeout=self.tiempo_max,
+                                 headers=self._cabeceras())
         except requests.ConnectionError as e:
             raise ErrorLLM(
                 f"No hay un modelo escuchando en {self.url}. "

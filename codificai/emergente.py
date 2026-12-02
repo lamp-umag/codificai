@@ -76,23 +76,73 @@ def _ejemplos(valor) -> str:
     return str(valor).strip()
 
 
+class LibroPropuesto(list):
+    """Lista de Codigo que además recuerda su registro (`.registro`) y archivos en reg/."""
+    registro: dict = {}
+    archivo_meta: str = ""
+
+
+def _validos(textos) -> list[tuple[int, str]]:
+    """(posición, texto) de las respuestas que tienen contenido."""
+    return [(i, str(t).strip()) for i, t in enumerate(textos)
+            if t is not None and not pd.isna(t) and str(t).strip()]
+
+
+def muestra_sugerida(textos, cliente: Cliente) -> int:
+    """Cuántas respuestas conviene que lea el modelo de una vez.
+
+    Se estima cuántas caben en su memoria de trabajo (contexto), dejando espacio
+    para las instrucciones y la respuesta. Los modelos pequeños además se pierden
+    con listas muy largas, por eso hay un tope (150 local, 400 en la nube).
+    """
+    validos = _validos(textos)
+    if not validos:
+        return 0
+    tokens_por_respuesta = sum(len(t) for _, t in validos) / len(validos) / 3.5 + 4
+    if cliente.es_local:
+        disponible = max(cliente.contexto - TOKENS_PROPUESTA - 800, 500)
+        tope = 150
+    else:
+        disponible, tope = 60000, 400
+    n = int(disponible * 0.9 / tokens_por_respuesta)
+    return max(min(10, len(validos)), min(len(validos), n, tope))
+
+
 def proponer_libro(textos, cliente: Cliente, pregunta: str = "", n_min: int = 4, n_max: int = 8,
-                   indicaciones: str = "", max_respuestas: int = 80,
-                   semilla: int = 42) -> list[Codigo]:
+                   indicaciones: str = "", muestra: int | None = None, semilla: int = 42,
+                   registrar: bool = True, proyecto: str | None = None, nombre_datos: str = "",
+                   columna: str = "", df: pd.DataFrame | None = None,
+                   max_respuestas: int | None = None) -> LibroPropuesto:
     """Propone un libro de códigos a partir de las respuestas.
 
-    Si hay más de `max_respuestas`, se usa una muestra aleatoria (los modelos
-    pequeños tienen memoria de trabajo limitada).
+    muestra: cuántas respuestas lee el modelo. Si hay más, se elige una muestra
+             aleatoria (reproducible con `semilla`). Por defecto, `muestra_sugerida`.
+    Con `registrar=True` queda en reg/<proyecto>/ (meta + libro propuesto en CSV),
+    incluyendo qué filas se leyeron.
     """
-    limpias = [str(t).strip() for t in textos
-               if t is not None and not pd.isna(t) and str(t).strip()]
-    if not limpias:
+    import time
+    from . import bitacora
+    from .libro import a_tabla
+    from .registro import de_propuesta
+
+    muestra = muestra or max_respuestas or muestra_sugerida(textos, cliente)
+    validos = _validos(textos)
+    if not validos:
         raise ValueError("No hay respuestas con texto para analizar.")
-    if len(limpias) > max_respuestas:
-        limpias = random.Random(semilla).sample(limpias, max_respuestas)
-    r = cliente.chat_json(construir_mensajes(limpias, pregunta, n_min, n_max, indicaciones), ESQUEMA,
-                          max_tokens=TOKENS_PROPUESTA)
-    libro, vistos = [], set()
+    if len(validos) > muestra:
+        validos = sorted(random.Random(semilla).sample(validos, muestra))
+    filas = [i for i, _ in validos]
+    limpias = [t for _, t in validos]
+    t0 = time.time()
+    solicitud = bitacora.Solicitud("propuesta", proyecto) if registrar else None
+    try:
+        r = cliente.chat_json(construir_mensajes(limpias, pregunta, n_min, n_max, indicaciones),
+                              ESQUEMA, max_tokens=TOKENS_PROPUESTA)
+    except BaseException as e:
+        if solicitud is not None:
+            solicitud.guardar_meta({"tipo": "propuesta_libro", "error": str(e)[:300]}, estado="error")
+        raise
+    libro, vistos = LibroPropuesto(), set()
     for cat in r.get("categorias", []):
         cod = normalizar_codigo(cat.get("codigo") or cat.get("nombre", ""))
         base, k = cod, 2
@@ -102,4 +152,13 @@ def proponer_libro(textos, cliente: Cliente, pregunta: str = "", n_min: int = 4,
         libro.append(Codigo(cod, str(cat.get("nombre", cod)).strip(),
                             str(cat.get("descripcion", "")).strip(),
                             _ejemplos(cat.get("ejemplos", ""))))
+    libro.registro = de_propuesta(list(textos), libro, cliente, pregunta, n_min, n_max,
+                                  indicaciones, muestra, nombre_datos, columna, df,
+                                  time.time() - t0, filas_muestra=filas)
+    libro.registro["opciones"]["semilla_muestra"] = semilla
+    if solicitud is not None:
+        solicitud.guardar_meta(libro.registro)
+        solicitud.guardar_resultado(a_tabla(libro))
+        solicitud.terminar()
+        libro.archivo_meta = str(solicitud.ruta_meta)
     return libro

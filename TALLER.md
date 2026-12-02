@@ -34,7 +34,8 @@ Con los datos de ejemplo (encuesta ficticia de bienestar, 30 estudiantes):
 - **Cambiar de modelo** es la otra palanca: `qwen3:4b` llega a 0,84 y `qwen3.5:4b` a 0,87, pero son 1,5-3 veces más lentos (tabla en `docs/modelos.md`).
 
 ### 3. Reproducibilidad (15 min)
-- Descargar el 📦 paquete → abrir `registro.json` y `LEEME.md` (párrafo para Método).
+- Abrir la carpeta `reg/general/`: cada cosa que hicimos dejó un `_meta.json` y un `_resultado`. Abrir un meta con el bloc de notas: modelo, huella, semilla, prompt, libro.
+- **🗂️ Historial** → párrafo para Método. Descargar el 📦 paquete para compartir.
 - Intercambiar paquetes con la persona de al lado → 🔁 Replicar. ¿Coincide 100%? Si no (otro hardware), ¿cuánto?
 - Anécdota real del desarrollo: con temperatura 0 y semilla fija, una réplica en *el mismo* computador dio 83% de coincidencia, por la caché de Ollama. Solución: recargar el modelo antes de cada codificación → 100%. Moraleja: la reproducibilidad no se supone, se verifica.
 - Qué reportar en un artículo: modelo **y versión exacta** (digest), parámetros, prompt completo (anexo), libro de códigos, validación con humanos.
@@ -46,13 +47,14 @@ Con los datos de ejemplo (encuesta ficticia de bienestar, 30 estudiantes):
 - Editar el borrador (fusionar, renombrar, mejorar descripciones) → codificar → explorar.
 - Mensaje: el modelo **sugiere**; la interpretación y la decisión teórica son del equipo. Documentar que el libro fue propuesto y editado (el registro lo hace solo).
 
-### 5. Audio con Whisper (15 min)
-- 🎙️ Grabar en vivo una respuesta con modismos ("la pega me tiene chato, cachai, y la micro se demora caleta").
-- Comparar modelos (modo *cachai*): tiny vs. base vs. small, con y sin el vocabulario chileno.
-- Usar como datos → codificar.
+### 5. Nube vs. local, y audio (15 min)
+- Mismo libro con **Claude Haiku** (barra lateral → Proveedor → Claude Code; requiere sesión de Claude Code): kappa 0,96 contra 0,78 local. ¿Vale la pena? Discutir la privacidad, el consentimiento informado y la reproducibilidad (sin semilla). Fíjense en la casilla de confirmación y en que el registro anota adónde se fueron los datos.
+- **Audio**: con la herramienta hermana **cachai**, grabar en vivo una respuesta con modismos ("la pega me tiene chato, cachai, y la micro se demora caleta"), comparar modelos de Whisper, probar el **corrector chileno**, exportar el CSV y codificarlo aquí.
 
 ### 6. Con código (20 min)
-- Terminal: `uv run codificai codificar …` (ver README). Mismo resultado que la interfaz → mismo registro.
+- En la interfaz, abrir **🐍 Así se hace en Python** en cada pestaña: es el mismo trabajo en pocas líneas.
+- Terminal: `uv run codificai codificar …` (ver README). Mismo resultado que la interfaz, y queda en el mismo `reg/`.
+- **⏱️ Estimar tiempo** antes de una tarea grande; `uv run codificai historial`; simular un corte (cerrar la ventana a mitad de una codificación) y **retomar**.
 - `ejemplos/01_codificar.py` celda por celda; `ejemplos/02_codificar.R` para quienes usan R.
 - `ejemplos/comparar_modelos.py`: ¿vale la pena un modelo más grande? (tiempo vs. kappa).
 

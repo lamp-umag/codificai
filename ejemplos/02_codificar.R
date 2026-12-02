@@ -77,14 +77,19 @@ for (c in libro$codigo) {
 }
 datos$p1_llm_codigos <- sapply(codigos, paste, collapse = ";")
 
-# Guardar resultados + configuración (para que otra persona pueda replicar)
-dir.create("resultados", showWarnings = FALSE)
-write.csv(datos, "resultados/codificado_desde_R.csv", row.names = FALSE)
+# Registrar igual que codificai: reg/<proyecto>/AAAA-MM-DD-HH-MM-SS_<tipo>_{meta,resultado}
+inicio <- format(Sys.time(), "%Y-%m-%d-%H-%M-%S")
+carpeta <- file.path("reg", "desde_R")
+dir.create(carpeta, recursive = TRUE, showWarnings = FALSE)
 modelo_info <- request("http://localhost:11434/api/tags") |> req_perform() |> resp_body_json()
 digest <- Filter(function(m) m$name == config$modelo, modelo_info$models)[[1]]$digest
-write_json(c(config, list(digest_modelo = digest, fecha = format(Sys.time()),
-                          R = R.version.string, sistema_prompt = sistema)),
-           "resultados/configuracion_R.json", auto_unbox = TRUE, pretty = TRUE)
+write_json(c(config, list(tipo = "codificacion", digest_modelo = digest, inicio = inicio,
+                          R = R.version.string, sistema_prompt = sistema,
+                          libro = libro, esquema = esquema)),
+           file.path(carpeta, paste0(inicio, "_codificacion_meta.json")),
+           auto_unbox = TRUE, pretty = TRUE)
+write.csv(datos, file.path(carpeta, paste0(inicio, "_codificacion_resultado.csv")),
+          row.names = FALSE)
 
 # --- B) Analizar resultados (de R, de la interfaz o de la línea de comandos) --
 # Kappa de Cohen por código contra la codificación humana
