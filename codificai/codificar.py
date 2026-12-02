@@ -103,6 +103,9 @@ def codificar_tabla(df: pd.DataFrame, columna: str, libro: list[Codigo], cliente
     if columna not in df.columns:
         raise KeyError(f"La tabla no tiene una columna llamada '{columna}'.")
     prefijo = prefijo or f"{columna}_llm"
+    # Reproducibilidad: partir siempre con el modelo recién cargado. Si no, Ollama reutiliza
+    # cálculos en caché de lo que se haya corrido antes y el resultado puede variar levemente.
+    cliente.liberar_memoria()
     salida = df.copy()
     resultados, errores = [], []
     total = len(df)

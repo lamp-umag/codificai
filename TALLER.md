@@ -26,20 +26,22 @@ Con los datos de ejemplo (encuesta ficticia de bienestar, 30 estudiantes):
 4. ③ Probar con 3 → Codificar todo. Mientras corre (~3-5 min): hablar de temperatura y semilla.
 5. ④ Validar contra `codigos_humanos_p1`.
 
-**Para discutir** (así salió con `qwen2.5:3b` en un notebook sin GPU: ~7 s por respuesta, kappa promedio 0,80, 70% de coincidencia exacta):
-- ACAD, ECON, FAM, REL y SALUD quedan con kappa > 0,8. Los problemas están en dos códigos:
-  - **TIEMPO**, sensibilidad 0,33: la persona lo infiere ("cuido a mi mamá en las tardes, entonces estudio de noche"); el modelo solo lo ve cuando se dice explícito.
-  - **SOLE**, precisión 0,44: el modelo lo marca cuando la persona no lo hizo (#15 "nadie hace nada y al final todo lo hago yo", #14 "no duermo bien"). ¿Quién tiene razón?
-- Casos difíciles a propósito: `#7` (nada en particular), `#23` ("jaja la vida"), `#13` (todo a la vez, "estoy chato"), `#11` (¿ansiedad o exigencia académica?).
-- **Iterar el libro**: cargar `libros/estresores_v2.csv` (TIEMPO y SOLE redefinidos, con qué *no* entra), volver a codificar y comparar el kappa. Cada iteración queda en su propio registro, y eso es parte del método.
+**Para discutir** (así salió con `qwen2.5:3b` en un notebook sin GPU: ~6 s por respuesta, kappa promedio 0,78, 67% de coincidencia exacta):
+- ACAD, FAM, REL y SALUD quedan con kappa > 0,8. El problema grande es **TIEMPO** (kappa 0,24, sensibilidad 0,17): la persona lo *infiere* ("cuido a mi mamá en las tardes, entonces estudio de noche"; "tres trabajos part-time… no paro nunca") y el modelo solo lo ve si es explícito. Los modelos pequeños son buenos con lo literal y flojos con lo implícito.
+- El modelo agrega SOLE donde la persona no (#13 "Uf, todo… estoy chato"; #19 "la práctica… no me pagan nada"). ¿Quién tiene razón?
+- Casos difíciles a propósito: `#7` (nada en particular), `#23` ("jaja la vida"), `#13` (todo a la vez), `#11` (¿ansiedad o exigencia académica?).
+- **Iterar el libro**: cargar `estresores_v2` (TIEMPO y SOLE redefinidos), volver a codificar y comparar. Resultado real: TIEMPO sube (0,24 → 0,36) pero ECON baja (0,71 → 0,59), y el promedio queda igual (0,77). Una versión más larga y "más completa" lo empeoró (0,63). Lección: **cada cambio se mide**, y cada iteración queda en su registro.
+- **Cambiar de modelo** es la otra palanca: `qwen3:4b` llega a 0,84 y `qwen3.5:4b` a 0,87, pero son 1,5-3 veces más lentos (tabla en `docs/modelos.md`).
 
 ### 3. Reproducibilidad (15 min)
 - Descargar el 📦 paquete → abrir `registro.json` y `LEEME.md` (párrafo para Método).
 - Intercambiar paquetes con la persona de al lado → 🔁 Replicar. ¿Coincide 100%? Si no (otro hardware), ¿cuánto?
+- Anécdota real del desarrollo: con temperatura 0 y semilla fija, una réplica en *el mismo* computador dio 83% de coincidencia, por la caché de Ollama. Solución: recargar el modelo antes de cada codificación → 100%. Moraleja: la reproducibilidad no se supone, se verifica.
 - Qué reportar en un artículo: modelo **y versión exacta** (digest), parámetros, prompt completo (anexo), libro de códigos, validación con humanos.
 
 ### 4. Codificación inductiva (20 min)
 - Columna `p2_afrontamiento` → ② *Que emerjan de los datos* → Proponer.
+- Probar con `qwen2.5:3b` y con `qwen3:4b`: el modelo más grande propone categorías claramente mejores (actividad física, autocuidado emocional, apoyo social, apoyo profesional, evitación…), mientras el pequeño produce categorías que se solapan. Es una sola consulta, así que vale la pena el modelo grande.
 - Comparar las propuestas entre computadores/modelos distintos: **no son idénticas**. ¿Qué significa eso para el análisis temático?
 - Editar el borrador (fusionar, renombrar, mejorar descripciones) → codificar → explorar.
 - Mensaje: el modelo **sugiere**; la interpretación y la decisión teórica son del equipo. Documentar que el libro fue propuesto y editado (el registro lo hace solo).

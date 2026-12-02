@@ -17,6 +17,8 @@ id  p1_estresor                                   →  p1_estresor_llm_ACAD  _EC
 - **Audio**: transcribe entrevistas o respuestas de voz con **Whisper**, ajustado al castellano de Chile, y codifícalas igual.
 - **Dos formas de uso**: una **interfaz gráfica** (no necesitas programar) y una **librería de Python / línea de comandos** (y un ejemplo en R).
 
+![Pestaña de validación: kappa por código contra la codificación humana](docs/captura_validar.png)
+
 > 🔒 **Tus datos no salen de tu computador.** Nada se envía a internet: ni a OpenAI, ni a Google, ni a nadie. Esto importa para comités de ética, consentimientos informados y datos sensibles.
 
 ---
@@ -147,7 +149,7 @@ Cada ejecución produce una carpeta (o un `.zip` en la interfaz) con:
 
 Para replicar: `uv run codificai replicar registro.json --datos <la misma tabla>` o pestaña **🔁 Replicar**. La réplica verifica que los datos sean idénticos (huella), avisa si el modelo instalado es otra versión (digest distinto) y reporta el % de respuestas con códigos idénticos y el kappa entre original y réplica.
 
-**¿Qué tan exacto es?** Con temperatura 0 y semilla fija, el mismo modelo en la misma versión de Ollama y el mismo computador da resultados idénticos. En otro hardware (otro procesador, tarjeta gráfica vs. CPU) pueden aparecer diferencias pequeñas por aritmética de punto flotante; por eso la réplica no asume, **mide**. El registro **no** incluye el texto de las respuestas (solo su huella), así que se puede compartir; ojo con los *ejemplos* de un libro propuesto por el modelo, que pueden ser citas textuales.
+**¿Qué tan exacto es?** Con temperatura 0 y semilla fija, el mismo modelo en la misma versión de Ollama y el mismo computador da resultados idénticos. (Para lograrlo, codificai recarga el modelo al inicio de cada codificación: sin eso, lo que se corrió antes quedaba en caché y una réplica coincidió solo en el 83%; ver [docs/modelos.md](docs/modelos.md).) En otro hardware (otro procesador, tarjeta gráfica vs. CPU) pueden aparecer diferencias pequeñas por aritmética de punto flotante; por eso la réplica no asume, **mide**. El registro **no** incluye el texto de las respuestas (solo su huella), así que se puede compartir; ojo con los *ejemplos* de un libro propuesto por el modelo, que pueden ser citas textuales.
 
 Las transcripciones de Whisper también dejan registro (modelo, temperatura 0, beam 5, prompt, huella de cada audio).
 
@@ -164,7 +166,7 @@ El software también queda fijo: `uv.lock` registra la versión exacta de cada l
 
 ## ¿Qué modelo usar?
 
-Por defecto **`qwen2.5:3b`** (~2 GB): rápido en computadores sin tarjeta gráfica y bueno siguiendo instrucciones en español. Ver [docs/modelos.md](docs/modelos.md) para la comparación con la codificación humana de los datos de ejemplo y alternativas (más pequeños para computadores modestos, más grandes si tienes 16 GB de RAM o GPU).
+Por defecto **`qwen2.5:3b`** (~2 GB): rápido en computadores sin tarjeta gráfica (~6 s por respuesta) y con kappa 0,78 contra la codificación humana en los datos de ejemplo. Si quieres más precisión: **`qwen3:4b`** (kappa 0,84, ~1,5 veces más lento). Ver [docs/modelos.md](docs/modelos.md) para la comparación con la codificación humana de los datos de ejemplo y alternativas (más pequeños para computadores modestos, más grandes si tienes 16 GB de RAM o GPU).
 
 También funciona con **LM Studio** u otro servidor compatible con OpenAI (barra lateral → Opciones avanzadas → Servidor).
 
@@ -193,7 +195,7 @@ codificai/
 │   ├── datos.py           leer/guardar CSV y Excel sin problemas de formato
 │   └── cli.py             comandos `uv run codificai …`
 ├── datos/encuesta_bienestar.csv   30 casos ficticios (con codificación humana de p1)
-├── libros/estresores.csv          libro de códigos de ejemplo
+├── libros/                        libros de códigos de ejemplo (v1 y v2)
 ├── ejemplos/              Python paso a paso, cuaderno Jupyter, R, comparación de modelos
 ├── docs/                  ayuda, modelos
 └── TALLER.md              guía para quien dicta el taller

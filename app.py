@@ -247,6 +247,9 @@ with t_libro:
         else:
             st.markdown("El modelo lee las respuestas y **propone** categorías. Es un *borrador*: "
                         "tú decides cuáles quedan, cómo se llaman y qué incluyen.")
+            st.caption("💡 Consejo: para proponer categorías conviene un modelo más capaz (ej. "
+                       "`qwen3:4b`, en la barra lateral). Es una sola consulta, así que tarda poco más; "
+                       "luego puedes volver al modelo rápido para codificar.")
             c1, c2 = st.columns([1, 2])
             with c1:
                 rango = st.slider("¿Cuántas categorías?", 2, 15, (4, 8))

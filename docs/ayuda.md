@@ -6,7 +6,7 @@
 
 ### Reproducibilidad
 
-- **Temperatura 0** y **semilla fija** (barra lateral → Opciones avanzadas): el mismo modelo con los mismos datos da el mismo resultado.
+- **Temperatura 0** y **semilla fija** (barra lateral → Opciones avanzadas), y el modelo se recarga al inicio de cada codificación: el mismo modelo con los mismos datos da el mismo resultado en el mismo computador.
 - Cada codificación genera un **📦 paquete** con `registro.json`: modelo y su huella exacta (*digest*), versión de Ollama, parámetros, prompt, libro de códigos, huella de los datos y resultados. Con él, cualquiera puede **🔁 Replicar**.
 - El `LEEME.md` del paquete trae un **párrafo para la sección de Método**.
 - El registro no contiene el texto de las respuestas, solo una huella; los *ejemplos* de un libro propuesto por el modelo sí pueden ser citas textuales.
@@ -20,7 +20,7 @@
 
 ### Velocidad
 
-En un notebook sin tarjeta gráfica, un modelo de 3B tarda ~4-10 s por respuesta: 30 respuestas ≈ 2-5 min, 500 respuestas ≈ 40-80 min (déjalo corriendo). Con `qwen2.5:1.5b` es aproximadamente el doble de rápido, pero menos preciso.
+En un notebook sin tarjeta gráfica, `qwen2.5:3b` tarda ~6-12 s por respuesta: 30 respuestas ≈ 3-6 min, 500 respuestas ≈ 1-2 horas (déjalo corriendo). Los modelos de 4B son más precisos y 1,5-3 veces más lentos (ver `docs/modelos.md`).
 
 ### ¿Y si cierro la ventana?
 

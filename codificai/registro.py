@@ -101,7 +101,7 @@ def info_modelo(cliente) -> dict:
 def parametros(cliente) -> dict:
     return {"temperatura": cliente.temperatura, "semilla": cliente.semilla,
             "contexto_tokens": cliente.contexto, "max_tokens_respuesta": cliente.max_tokens,
-            "razonamiento": False}
+            "razonamiento": False, "modelo_recien_cargado": True}
 
 
 def _base(tipo: str, cliente=None) -> dict:

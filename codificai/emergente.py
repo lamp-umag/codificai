@@ -30,13 +30,13 @@ ESQUEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {
-                    "codigo": {"type": "string"},
+                "properties": {  # el orden importa: primero pensar el tema, al final ponerle código
                     "nombre": {"type": "string"},
                     "descripcion": {"type": "string"},
                     "ejemplos": {"type": "string"},
+                    "codigo": {"type": "string"},
                 },
-                "required": ["codigo", "nombre", "descripcion", "ejemplos"],
+                "required": ["nombre", "descripcion", "ejemplos", "codigo"],
             },
         }
     },
@@ -54,10 +54,10 @@ def construir_mensajes(textos: list[str], pregunta: str = "", n_min: int = 4, n_
     partes.append(
         f"Propón entre {n_min} y {n_max} categorías temáticas que resuman lo que dicen estas "
         "respuestas. Para cada categoría entrega:\n"
-        "- codigo: una palabra corta en MAYÚSCULAS, sin tildes ni espacios (ej. DEPORTE)\n"
-        "- nombre: un nombre breve y descriptivo, en minúsculas (ej. 'Actividad física')\n"
+        "- nombre: un nombre breve en español corriente, con espacios y tildes (ej. 'Actividad física')\n"
         "- descripcion: qué respuestas entran en la categoría (una o dos frases)\n"
-        "- ejemplos: dos citas textuales cortas de las respuestas\n"
+        "- ejemplos: dos citas textuales cortas, copiadas de las respuestas\n"
+        "- codigo: una palabra corta en MAYÚSCULAS, sin tildes ni espacios (ej. DEPORTE)\n"
         "Las categorías deben cubrir la mayoría de las respuestas y NO deben solaparse entre sí "
         "(si dos categorías se parecen, únelas). No crees una categoría para respuestas vacías "
         "o sin contenido."
@@ -68,6 +68,12 @@ def construir_mensajes(textos: list[str], pregunta: str = "", n_min: int = 4, n_
         {"role": "system", "content": INSTRUCCION_SISTEMA},
         {"role": "user", "content": "\n\n".join(partes)},
     ]
+
+
+def _ejemplos(valor) -> str:
+    if isinstance(valor, list):
+        return "; ".join(f'"{str(v).strip()}"' for v in valor if str(v).strip())
+    return str(valor).strip()
 
 
 def proponer_libro(textos, cliente: Cliente, pregunta: str = "", n_min: int = 4, n_max: int = 8,
@@ -95,5 +101,5 @@ def proponer_libro(textos, cliente: Cliente, pregunta: str = "", n_min: int = 4,
         vistos.add(cod)
         libro.append(Codigo(cod, str(cat.get("nombre", cod)).strip(),
                             str(cat.get("descripcion", "")).strip(),
-                            str(cat.get("ejemplos", "")).strip()))
+                            _ejemplos(cat.get("ejemplos", ""))))
     return libro

@@ -19,12 +19,14 @@ import requests
 # siguiendo instrucciones en español. Ver docs/modelos.md para alternativas.
 MODELO_POR_DEFECTO = "qwen2.5:3b"
 
+# Kappa = acuerdo con codificación humana en los datos de ejemplo (ver docs/modelos.md)
 MODELOS_SUGERIDOS = {
-    "qwen2.5:3b": "Recomendado. ~2 GB. Buen equilibrio entre velocidad y calidad.",
-    "qwen2.5:1.5b": "Para computadores modestos (4-8 GB de RAM). ~1 GB. Menos preciso.",
-    "llama3.2:3b": "Alternativa de Meta. ~2 GB.",
-    "gemma3:4b": "Alternativa de Google. ~3 GB. Algo más lento.",
-    "qwen2.5:7b": "Si tienes 16 GB de RAM o tarjeta gráfica. ~4.7 GB. Más preciso y más lento.",
+    "qwen2.5:3b": "Recomendado para empezar. 1,9 GB, rápido. Kappa 0,78 en el ejemplo.",
+    "qwen3:4b": "Más preciso (kappa 0,84), ~1,5× más lento. 2,5 GB. Licencia Apache.",
+    "qwen3.5:4b": "El más preciso de la prueba (kappa 0,87), ~3× más lento. 3,3 GB.",
+    "gemma3:4b": "Alternativa de Google (kappa 0,79). 3,4 GB, ~2× más lento.",
+    "llama3.2:3b": "Alternativa de Meta (kappa 0,71). 2 GB.",
+    "qwen2.5:1.5b": "Para computadores de 4-8 GB de RAM. 1 GB. Bastante menos preciso (kappa 0,55).",
 }
 
 
